@@ -4,7 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { globalPMTilesProtocol, ensureTuzlaOfflineMapDownloaded } from '../utils/pmtilesProtocol.ts';
 import { OFFLINE_STYLE_SPEC } from '../utils/offlineMapStyle.ts';
 import { motion, AnimatePresence } from 'framer-motion';
-import { QrCode, Navigation, Route, Info, X, Compass, Landmark, Hotel as HotelIcon, Layers, Check, ChevronUp, ChevronDown, Play } from 'lucide-react';
+import { QrCode, Navigation, Route, Info, X, Compass, Landmark, Hotel as HotelIcon, Layers, Check, ChevronUp, ChevronDown, Footprints, Pause, Play } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { AppFeatures } from '../utils/platform.ts';
@@ -13,6 +13,7 @@ import { TUZLA_CENTER, LOCATIONS } from '../constants.tsx';
 import { useNetwork } from '../hooks/useNetwork.ts';
 import { useQuestRuntimePolicy } from '../hooks/useQuestRuntimePolicy.ts';
 import { useGeolocationWatcher } from '../hooks/useGeolocationWatcher.ts';
+import { useQuestStepCounter, type QuestPhaseNumber } from '../hooks/useQuestStepCounter.ts';
 import { getDistance } from '../utils/geoUtils.ts';
 import { AdaptiveLowPassFilter } from '../utils/arProjection'; // PRO FIX: Import centralized filter
 import { QUEST_TARGETS, QUEST_TARGET_COORDS, POI_COLORS, ROUTE_POI_PRESETS, PHASE_1_POIS, PHASE_2_POIS, PHASE_3_POIS, GRAND_FINALE_POIS, QUEST_GAME_RULES, isPoiRewardUnlocked } from '../constants/questData.ts';
@@ -109,7 +110,7 @@ const MapQuestView: React.FC<MapQuestViewProps> = ({ lang, features, unlockedRew
   const isPhase2Done = isPhase1Done && PHASE_2_POIS.every(id => isPoiRewardUnlocked(id, unlockedRewards));
   const isPhase3Done = isPhase2Done && PHASE_3_POIS.every(id => isPoiRewardUnlocked(id, unlockedRewards));
   const isGrandFinaleDone = isPhase3Done && GRAND_FINALE_POIS.every(id => isPoiRewardUnlocked(id, unlockedRewards));
-  const currentPhase = !isPhase1Done ? 1 : !isPhase2Done ? 2 : !isPhase3Done ? 3 : 4;
+  const currentPhase: QuestPhaseNumber = !isPhase1Done ? 1 : !isPhase2Done ? 2 : !isPhase3Done ? 3 : 4;
 
   const currentNavTargetColor = useMemo(() => {
     if (!selectedNavTarget) return '#10b981';
@@ -483,6 +484,18 @@ const MapQuestView: React.FC<MapQuestViewProps> = ({ lang, features, unlockedRew
   const { position: rawGeoPosition } = useGeolocationWatcher({
     onError: (err) => console.error("MapQuest Geolocation Error:", err),
   });
+  const stepCounter = useQuestStepCounter({
+    currentPhase,
+    geoPosition: rawGeoPosition
+      ? {
+          lat: rawGeoPosition.lat,
+          lng: rawGeoPosition.lng,
+          accuracy: rawGeoPosition.accuracy,
+          timestamp: rawGeoPosition.timestamp,
+          altitude: rawGeoPosition.elevation,
+        }
+      : null,
+  });
 
   useEffect(() => {
     const targetId = selectedNavTarget?.questTargetId;
@@ -686,6 +699,38 @@ const MapQuestView: React.FC<MapQuestViewProps> = ({ lang, features, unlockedRew
             <button onClick={handleToggleARMode} className={`flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-xl border transition-all active:scale-95 shadow-md ${showARGuide ? 'bg-purple-500 text-slate-950 border-purple-300' : 'bg-gradient-to-b from-purple-500/20 to-purple-600/10 hover:from-purple-500 hover:to-purple-600 text-purple-300 hover:text-slate-950 border-purple-500/30'}`}><Compass className="w-4 h-4" /><span className="text-[8px] font-black uppercase tracking-wider">AR Guide</span></button>
             <button onClick={() => setIsPresetModalOpen(true)} className="flex-1 flex flex-col items-center gap-0.5 py-1.5 bg-gradient-to-b from-blue-500/20 to-blue-600/10 hover:from-blue-500 hover:to-blue-600 text-blue-300 hover:text-white rounded-xl border border-blue-500/30 transition-all active:scale-95 shadow-md"><Route className="w-4 h-4" /><span className="text-[8px] font-black uppercase tracking-wider">GPS Route</span></button>
           </div>
+          <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-2">
+            <div className="flex min-w-0 items-center gap-2 text-slate-200">
+              <Footprints className="h-4 w-4 shrink-0 text-emerald-300" />
+              <span className="truncate text-[10px] font-black uppercase tracking-wide">
+                {lang === 'bs' ? 'Koraci' : 'Steps'}: {stepCounter.totalSteps.toLocaleString()}
+              </span>
+              <span className="shrink-0 text-[9px] text-slate-400">
+                {Math.round(stepCounter.totalDistanceMeters).toLocaleString()} m
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={stepCounter.toggleEnabled}
+              aria-pressed={stepCounter.isEnabled}
+              className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[9px] font-black uppercase tracking-wide transition-colors ${
+                stepCounter.isEnabled
+                  ? 'bg-rose-500/20 text-rose-200 hover:bg-rose-500/30'
+                  : 'bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
+              }`}
+            >
+              {stepCounter.isEnabled ? (
+                <span className="flex items-center gap-1"><Pause size={12} />{lang === 'bs' ? 'Pauza' : 'Pause'}</span>
+              ) : (
+                <span className="flex items-center gap-1"><Play size={12} />{lang === 'bs' ? 'Pokreni' : 'Start'}</span>
+              )}
+            </button>
+          </div>
+          {stepCounter.syncError && (
+            <p role="status" className="text-[9px] font-semibold text-amber-200">
+              {lang === 'bs' ? 'Sinhronizacija koraka nije uspjela.' : 'Step sync failed; progress remains on this device.'}
+            </p>
+          )}
         </div>
       </div>
 

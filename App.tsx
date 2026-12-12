@@ -30,7 +30,7 @@ import { SpeedInsights } from "@vercel/speed-insights/react"
 
 import MapView from './components/MapView';
 import CityGuide from './components/CityGuide';
-import Transportation from './components/TransportTab';
+import Transportation from './components/Transportation';
 import TaskManager from './components/TaskManager';
 import AccountPage from './components/AccountPage';
 import { supabase } from './utils/supabaseClient';
@@ -155,7 +155,7 @@ const AppContent: React.FC = () => {
       const { data, error } = await supabase
         .from('quest_completions')
         .select('quest_id')
-        .eq('user_id', user.id);
+        .eq('player_id', user.id);
       if (error) {
         console.error('[Quest] Could not sync account progress:', error);
         return;
@@ -325,11 +325,7 @@ const AppContent: React.FC = () => {
                   <Route path="/transportation" element={
                     <Transportation
                       lang={lang}
-                      unlockedRewards={unlockedRewards}
-                      onNavigateToTarget={(target) => {
-                        setNavigationTarget(target);
-                        navigateToTab(AppTab.QUEST);
-                      }}
+                      onPlanInItinerary={() => navigateToTab(AppTab.TASK_MANAGER)}
                     />
                   } />
                   <Route path="/map" element={

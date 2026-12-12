@@ -18,11 +18,10 @@ import { Language } from '../types';
 import { Preferences } from '@capacitor/preferences';
 import { EventCalendarView } from './EventCalendarView';
 import { MediaAudioGuideTab } from './MediaAudioGuideTab';
-import { ThreeDayPlanView } from './ThreeDayPlanView';
 import { PracticalTravelInfo } from './PracticalTravelInfo';
-import { TransportTab } from './TransportTab';
+import { Transportation } from './Transportation';
 
-type Mode = 'notebook' | 'transport' | 'calendar' | 'threeDayPlan' | 'practicalInfo' | 'media';
+type Mode = 'notebook' | 'transport' | 'calendar' | 'practicalInfo' | 'media';
 type NotebookSubTab = 'all' | 'itinerary' | 'expenses';
 
 type ExpenseItem = {
@@ -150,6 +149,11 @@ const TaskManager: React.FC<TaskManagerProps> = ({ lang }) => {
 
   const [expName, setExpName] = useState('');
   const [expAmount, setExpAmount] = useState('');
+
+  const openItinerary = () => {
+    setView('notebook');
+    setNotebookSubTab('itinerary');
+  };
 
   useEffect(() => {
     const loadInitialState = async () => {
@@ -468,16 +472,6 @@ const TaskManager: React.FC<TaskManagerProps> = ({ lang }) => {
                 : 'Calendar of Events'}
             </button>
             <button
-              onClick={() => setView('threeDayPlan')}
-              className={`shrink-0 rounded-2xl px-4 py-3 sm:px-6 sm:py-4 text-sm sm:text-base font-black transition-all ${
-                view === 'threeDayPlan'
-                  ? 'bg-white text-blue-900 shadow-lg'
-                  : 'bg-white/10 text-white/80 backdrop-blur-md hover:bg-white/20'
-              }`}
-            >
-              {lang === 'bs' ? '3 Dnevni plan' : lang === 'de' ? '3-Tage-Plan' : lang === 'tr' ? '3 Günlük Plan' : '3 Day Plan'}
-            </button>
-            <button
               onClick={() => setView('practicalInfo')}
               className={`inline-flex shrink-0 items-center gap-2 rounded-2xl px-4 py-3 sm:px-6 sm:py-4 text-sm sm:text-base font-black transition-all ${
                 view === 'practicalInfo'
@@ -508,24 +502,17 @@ const TaskManager: React.FC<TaskManagerProps> = ({ lang }) => {
           </div>
         ) : view === 'transport' ? (
           <div className="p-4 sm:p-8 w-full">
-            <TransportTab lang={lang} />
+            <Transportation lang={lang} onPlanInItinerary={openItinerary} />
           </div>
         ) : view === 'calendar' ? (
           <div className="p-4 sm:p-8">
             <EventCalendarView lang={lang} />
           </div>
-        ) : view === 'threeDayPlan' ? (
-          <div className="p-4 sm:p-8 w-full">
-            <ThreeDayPlanView
-              lang={lang}
-              onSwitchToPracticalInfo={() => setView('practicalInfo')}
-            />
-          </div>
         ) : view === 'practicalInfo' ? (
           <div className="p-4 sm:p-8 w-full">
             <PracticalTravelInfo
               lang={lang}
-              onSwitchToItinerary={() => setView('threeDayPlan')}
+              onSwitchToItinerary={openItinerary}
             />
           </div>
         ) : view === 'media' ? (

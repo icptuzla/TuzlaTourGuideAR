@@ -109,11 +109,14 @@ export function useQuestStepCounter({ currentPhase, geoPosition }: UseQuestStepC
   });
 
   const [isHydrated, setIsHydrated] = useState(!isNative);
+  const [isSyncReady, setIsSyncReady] = useState(false);
+  const [syncError, setSyncError] = useState(false);
   const currentPhaseRef = useRef<QuestPhaseNumber>(currentPhase);
   const lastGeoRef = useRef<StepCounterGeoPosition | null>(null);
   const uncountedMetersRef = useRef(0);
   const cadenceGateRef = useRef(new CadenceGate());
   const motionEventsActiveRef = useRef(false);
+  const localCounterChangedRef = useRef(false);
 
   // Reset fractional meter carryover when switching quest phases
   useEffect(() => {
@@ -292,6 +295,7 @@ export function useQuestStepCounter({ currentPhase, geoPosition }: UseQuestStepC
 
       if (!result.accepted) return;
 
+      localCounterChangedRef.current = true;
       const phase = currentPhaseRef.current;
 
       setDistanceMetersByPhase((prev) => ({
@@ -342,6 +346,7 @@ export function useQuestStepCounter({ currentPhase, geoPosition }: UseQuestStepC
   }, [isEnabled, geoPosition]);
 
   const resetSteps = useCallback(() => {
+    localCounterChangedRef.current = true;
     setStepsByPhase(createEmptyPhaseMap());
     setDistanceMetersByPhase(createEmptyPhaseMap());
     setCaloriesByPhase(createEmptyPhaseMap());
@@ -362,16 +367,62 @@ export function useQuestStepCounter({ currentPhase, geoPosition }: UseQuestStepC
     caloriesByPhase[3] +
     caloriesByPhase[4];
 
-  // Sync step stats to Supabase (quest_step_stats) when online
   useEffect(() => {
-    if (!isHydrated || totalSteps === 0) return;
+    if (!isHydrated) return;
+    let active = true;
+
+    const loadStepStats = async () => {
+      try {
+        if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+
+        const session = await ensurePlayerSession();
+        const { data, error } = await supabase
+          .from('quest_step_stats')
+          .select(
+            'steps_by_phase, distance_meters_by_phase, calories_by_phase, total_steps, total_distance_meters, total_calories, bonus_xp, weight_kg, height_cm'
+          )
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!active) return;
+
+        if (data && totalSteps === 0 && !localCounterChangedRef.current) {
+          const remoteSteps = parsePhaseNumberMap(JSON.stringify(data.steps_by_phase), true);
+          setStepsByPhase(remoteSteps);
+          setDistanceMetersByPhase(
+            parsePhaseNumberMap(JSON.stringify(data.distance_meters_by_phase))
+          );
+          setCaloriesByPhase(parsePhaseNumberMap(JSON.stringify(data.calories_by_phase)));
+          setWeightKgState(parseWeightKg(String(data.weight_kg)));
+          setHeightCmState(
+            data.height_cm === null ? null : parseHeightCm(String(data.height_cm))
+          );
+          setClaimed10kMilestones(getPhase10kMilestonesCount(remoteSteps));
+        }
+        setSyncError(false);
+      } catch (error) {
+        console.error('[StepCounter] Could not load step stats:', error);
+        if (active) setSyncError(true);
+      } finally {
+        if (active) setIsSyncReady(true);
+      }
+    };
+
+    void loadStepStats();
+    return () => {
+      active = false;
+    };
+  }, [isHydrated]);
+
+  // Sync local step stats to the signed-in player's row when online.
+  useEffect(() => {
+    if (!isHydrated || !isSyncReady || totalSteps === 0) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
 
     const timer = setTimeout(async () => {
       try {
         const session = await ensurePlayerSession();
-        if (!session?.user?.id) return;
-        await (supabase as any).from('quest_step_stats').upsert(
+        const { error } = await supabase.from('quest_step_stats').upsert(
           {
             user_id: session.user.id,
             steps_by_phase: stepsByPhase,
@@ -387,14 +438,18 @@ export function useQuestStepCounter({ currentPhase, geoPosition }: UseQuestStepC
           },
           { onConflict: 'user_id' }
         );
-      } catch {
-        // Offline or table not yet provisioned; local storage remains source of truth
+        if (error) throw error;
+        setSyncError(false);
+      } catch (error) {
+        console.error('[StepCounter] Could not sync step stats:', error);
+        setSyncError(true);
       }
     }, 3000);
 
     return () => clearTimeout(timer);
   }, [
     isHydrated,
+    isSyncReady,
     stepsByPhase,
     distanceMetersByPhase,
     caloriesByPhase,
@@ -421,6 +476,7 @@ export function useQuestStepCounter({ currentPhase, geoPosition }: UseQuestStepC
     setHeightCm,
     claimed10kMilestones,
     stepBonusXp: getStepBonusXp(claimed10kMilestones),
+    syncError,
     resetSteps,
   };
 }

@@ -36,7 +36,7 @@ const PlayerDashboard: React.FC<PlayerDashboardProps> = ({ lang, onNavigateToTar
       try {
         const [profileResult, completionResult, xpResult, walletResult] = await Promise.all([
           supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle(),
-          supabase.from('quest_completions').select('quest_id').eq('user_id', user.id),
+          supabase.from('quest_completions').select('quest_id').eq('player_id', user.id),
           supabase.from('xp_transactions').select('amount').eq('user_id', user.id),
           supabase.from('wallet_connections').select('public_key').eq('user_id', user.id).maybeSingle(),
         ]);

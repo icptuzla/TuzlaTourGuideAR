@@ -11,6 +11,7 @@ import {
   BookOpen,
   Utensils,
   Bed,
+  Bus,
   X,
   History as HistoryIcon,
   Heart
@@ -99,6 +100,18 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeTab, onSelectT
       inactiveBorderClass: 'border-indigo-200/60',
       activeClass: 'bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 text-slate-950 font-black',
       activeGlow: 'shadow-[0_6px_18px_rgba(249,115,22,0.45)]',
+      activeBorder: 'border-orange-300'
+    },
+    {
+      id: AppTab.TRANSPORTATION,
+      icon: Bus,
+      label: { en: 'Transportation', bs: 'Prevoz', de: 'Verkehr', tr: 'Ulaşım' },
+      isSubItem: true,
+      inactiveClass: 'bg-gradient-to-r from-blue-100/60 to-indigo-100/50 text-blue-800 hover:from-blue-200/70 hover:to-indigo-200/60 hover:text-blue-950',
+      inactiveIconClass: 'text-blue-700',
+      inactiveBorderClass: 'border-blue-200/60',
+      activeClass: 'bg-gradient-to-r from-amber-500 via-orange-400 to-amber-600 text-slate-950 font-black',
+      activeGlow: 'shadow-[0_6px_18px_rgba(249,115,22,0.4)]',
       activeBorder: 'border-orange-300'
     },
     {
