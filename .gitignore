@@ -1,0 +1,88 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+api 
+node_modules
+dist
+.agents
+dist-ssr
+*.local
+android/.gradle/
+android/gradle/.tmp/
+android/gradle/caches/
+android/gradle/daemon/
+android/gradle/native/
+android/gradle/wrapper/dists/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+android/**/*.jks
+*.aab
+*.apk
+.agent
+.agents
+.superpowers
+.vscode
+.claude
+.cursor
+.kiro
+.deepsec
+
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+pannellum-2.5.7/
+docs/*
+!docs/
+!docs/PITCH_PISMO_TUZLA_TURIZAM.md
+!docs/PROJEKTNI_DOSJE_TUZLA_TOUR_GUIDE.md
+!docs/PRIVATNOST_PO_DIZAJNU_I_ZZLP_BIH.md
+!docs/PONUDA_PARTNERSTVO_GRAD_TUZLA.md
+!docs/PONUDA_PARTNERSTVO_PRIVATNI_SEKTOR.md
+!docs/USER_MANUAL_AND_QUEST_GUIDE.md
+.env
+.env.*
+!.env.example
+.env*.local
+*.env
+.deepsec
+# Local Gemini/Tooling files
+.gemini/
+tsc_output.txt
+metadata.json
+
+# Bundled Gradle (use wrapper instead)
+
+
+# Temp files
+sync.sh
+wsl_output.log
+npm_wsl.log
+.vercel
+
+# Gradle build directories
+build/
+.agent/
+README.md
+.env*.local
+
+# Local Netlify folder
+.netlify
+
+# Legacy builds archive
+.legacy-archive/
+android/app/tuzlatourguide-a743ef6b61a7.json

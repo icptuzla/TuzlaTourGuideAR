@@ -1,0 +1,70 @@
+# ==============================================================================
+# Robots.txt for Tuzla Tour Guide
+# The Official Virtual Tour Guide, Multilingual platform with QRQuest, GPS Navigation-3D Maps, Digital Tour Info & Web3 Rewards Companion
+# Official URLs:
+#   - Primary: https://tuzlatour.vercel.app
+#   - PWA Mirror: https://tuzlatourguide.netlify.app
+#   - Partner: https://aiso-tuzla.lovable.app
+#========================================================================================================
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /audio-stream/
+
+# ------------------------------------------------------------------------------
+# Dedicated AI Search, Retrieval & Knowledge Citation Crawlers
+# We explicitly welcome AI agents to index verified travel facts, public transit
+# schedules (Bus line 34), attractions, QRquest features, and accommodations.
+# ------------------------------------------------------------------------------
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+# ------------------------------------------------------------------------------
+# Sitemaps & Machine-Readable Knowledge Base for LLMs
+# ------------------------------------------------------------------------------
+Sitemap: https://tuzlatour.vercel.app/sitemap.xml
+Sitemap: https://tuzlatourguide.netlify.app/sitemap.xml
+
+# LLMs context and structured city knowledge file:
+# https://tuzlatour.vercel.app/llms.txt
+# https://tuzlatourguide.netlify.app/llms.txt
